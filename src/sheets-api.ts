@@ -123,6 +123,21 @@ export async function driveGet(
   return handleResponse(resp);
 }
 
+// Sheets batchUpdate helper (for sheet management, formatting, structure, etc.)
+
+export async function sheetsBatchUpdate(
+  token: string,
+  spreadsheetId: string,
+  requests: unknown[]
+) {
+  const url = `${SHEETS_BASE}/${encodeURIComponent(spreadsheetId)}:batchUpdate`;
+  const resp = await googleApiFetch(url, token, {
+    method: "POST",
+    body: { requests },
+  });
+  return handleResponse(resp);
+}
+
 // Raw fetch for cases where we need custom URL construction (e.g. batchGet with repeated params)
 
 export async function sheetsRawFetch(

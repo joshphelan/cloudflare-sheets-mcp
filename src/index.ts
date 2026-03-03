@@ -6,6 +6,10 @@ import { authHandler } from "./auth-handler.js";
 import { registerDiscoveryTools } from "./tools/discovery.js";
 import { registerReadingTools } from "./tools/reading.js";
 import { registerWritingTools } from "./tools/writing.js";
+import { registerManagementTools } from "./tools/management.js";
+import { registerStructureTools } from "./tools/structure.js";
+import { registerDataOpsTools } from "./tools/data-ops.js";
+import { registerFormattingTools } from "./tools/formatting.js";
 import type { Env } from "./types.js";
 
 function createServer(env: Env): McpServer {
@@ -19,6 +23,10 @@ function createServer(env: Env): McpServer {
   registerDiscoveryTools(server, getAccessToken);
   registerReadingTools(server, getAccessToken);
   registerWritingTools(server, getAccessToken);
+  registerManagementTools(server, getAccessToken);
+  registerStructureTools(server, getAccessToken);
+  registerDataOpsTools(server, getAccessToken);
+  registerFormattingTools(server, getAccessToken);
 
   return server;
 }
