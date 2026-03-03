@@ -2,3 +2,15 @@ name = "cloudflare-sheets-mcp"
 main = "src/index.ts"
 compatibility_date = "2025-04-01"
 compatibility_flags = ["nodejs_compat"]
+
+[[kv_namespaces]]
+binding = "OAUTH_KV"
+id = "28ffe144c9ae417e9476c03fb763e0e6"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SheetsMCP"]
+
+[[migrations]]
+tag = "v2"
+deleted_classes = ["SheetsMCP"]

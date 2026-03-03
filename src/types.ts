@@ -1,5 +1,10 @@
+import type { OAuthHelpers } from "@cloudflare/workers-oauth-provider";
+
 export interface Env {
-  BEARER_TOKEN: string;
+  OAUTH_KV: KVNamespace;
+  OAUTH_PROVIDER: OAuthHelpers;
+  PASSWORD: string;
+  COOKIE_ENCRYPTION_KEY: string;
   GOOGLE_SERVICE_ACCOUNT_JSON: string;
 }
 

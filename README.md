@@ -49,37 +49,41 @@ The Sheets API and Drive API are both free (300 req/min). No billing account req
 
 One service account handles both Sheets and Drive APIs — no need for separate credentials.
 
-### 3. Generate a bearer token
+### 3. Create KV namespace and deploy
 
 ```bash
-openssl rand -base64 32
+# Create the KV namespace for OAuth token storage
+npx wrangler kv namespace create OAUTH_KV
 ```
 
-Save this token — you'll need it for both the worker secret and the Claude connector.
-
-### 4. Deploy to Cloudflare
+This outputs a namespace ID. Copy it and replace `PLACEHOLDER` in `wrangler.toml`.
 
 ```bash
-# Set secrets (paste values when prompted)
-npx wrangler secret put GOOGLE_SERVICE_ACCOUNT_JSON
-# Paste the ENTIRE contents of the downloaded JSON key file
+# Set secrets
+# IMPORTANT: Pipe the JSON file directly to avoid terminal truncation
+Get-Content "path\to\your-key.json" -Raw | npx wrangler secret put GOOGLE_SERVICE_ACCOUNT_JSON
 
-npx wrangler secret put BEARER_TOKEN
-# Paste the bearer token from step 3
+npx wrangler secret put PASSWORD
+# Choose a password — you'll enter this once when connecting Claude
+
+npx wrangler secret put COOKIE_ENCRYPTION_KEY
+# Generate with: openssl rand -base64 32
 
 # Deploy
 npm run deploy
 ```
 
-### 5. Connect to Claude
+### 4. Connect to Claude
 
 1. Go to [claude.ai](https://claude.ai) > Settings > Connectors
 2. Click "Add custom connector"
-3. Set the URL to `https://cloudflare-sheets-mcp.<your-subdomain>.workers.dev/mcp`
-4. Set the bearer token to the value from step 3
-5. Save
+3. Name: anything (e.g. "Google Sheets")
+4. URL: `https://cloudflare-sheets-mcp.<your-subdomain>.workers.dev/mcp`
+5. Leave client ID and client secret empty
+6. Save
+7. Claude.ai will redirect you to a password page — enter the password you set in step 3
 
-### 6. Test it
+### 5. Test it
 
 Start a new conversation with Claude and ask:
 > "List my spreadsheets"
@@ -97,22 +101,13 @@ https://docs.google.com/spreadsheets/d/SPREADSHEET_ID_HERE/edit
 
 Just share the spreadsheet with the service account email — no redeployment needed.
 
-## Local development
-
-```bash
-# Create a .dev.vars file with your secrets
-echo 'BEARER_TOKEN=your-token-here' > .dev.vars
-echo 'GOOGLE_SERVICE_ACCOUNT_JSON={"type":"service_account",...}' >> .dev.vars
-
-npm run dev
-```
-
 ## Architecture
 
 ```
 src/
-├── index.ts          # Fetch handler, routing, bearer auth, server factory
+├── index.ts          # OAuthProvider + stateless createMcpHandler entry point
 ├── auth.ts           # Google SA auth (JWT signing + token exchange)
+├── auth-handler.ts   # Password-based OAuth flow for Claude.ai
 ├── sheets-api.ts     # Google API HTTP client + error formatting
 ├── types.ts          # Env interface, shared types
 └── tools/
